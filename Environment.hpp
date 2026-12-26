@@ -8,11 +8,11 @@
 #include "optional.hpp"
 #include <stdexcept>
 #include <string>
-#include <unordered_map>
+#include "unordered_map.hpp"
 #include <utility>
 
 struct EnvironmentFrame {
-    std::unordered_map<ricc::String, Binding> bindings;
+    ricc::unordered_map<ricc::String, Binding> bindings;
     const ricc::shared_ptr<EnvironmentFrame> parent;
 
     explicit EnvironmentFrame(ricc::shared_ptr<EnvironmentFrame> parent = nullptr)

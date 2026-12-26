@@ -9,8 +9,8 @@
 #include "vector.hpp"
 #include <stdexcept>
 #include <type_traits>
-#include <unordered_map>
-#include <unordered_set>
+#include "unordered_map.hpp"
+#include "unordered_set.hpp"
 #include <variant>
 #include <vector>
 
@@ -25,7 +25,7 @@ class Evaluator{
 
 private:
 
-		std::unordered_set<ricc::shared_ptr<EnvironmentFrame>> captured_environments;
+		ricc::unordered_set<ricc::shared_ptr<EnvironmentFrame>> captured_environments;
 
     static void validateIntegerInfix(TokenType op, int a, int b){
         constexpr int minimum = std::numeric_limits<int>::min();
@@ -67,7 +67,7 @@ Evaluator() = default;
 
 bool MatchesType(TokenType type, const Value& val){
 
-		static const std::unordered_map<TokenType, std::size_t> map{
+		static const ricc::unordered_map<TokenType, std::size_t> map{
 				{TokenType::INT, Value{int{}}.index()},
 				{TokenType::DOUBLE, Value{double{}}.index()},
 				{TokenType::BOOL, Value{bool{}}.index()},
