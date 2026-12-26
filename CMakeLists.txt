@@ -46,6 +46,11 @@ if(BUILD_TESTING)
     target_compile_options(parser_statement_tests PRIVATE -Wall -Wextra -Wpedantic)
     add_test(NAME parser_statement_tests COMMAND parser_statement_tests)
 
+    add_executable(language_feature_tests tests/language_feature_tests.cpp)
+    target_include_directories(language_feature_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_compile_options(language_feature_tests PRIVATE -Wall -Wextra -Wpedantic)
+    add_test(NAME language_feature_tests COMMAND language_feature_tests)
+
     include(tests/error_regressions.cmake)
 endif()
 
@@ -67,7 +72,7 @@ FetchContent_MakeAvailable(ricc)
 foreach(target
         lexer
         evaluator_tests evaluator_operator_tests evaluator_lifetime_tests
-        parser_statement_tests
+        parser_statement_tests language_feature_tests
         error_regression_tests error_type_link_probe error_extended_tests)
     if(TARGET ${target})
         target_link_libraries(${target} PRIVATE ricc::implementation)

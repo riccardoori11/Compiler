@@ -18,18 +18,13 @@ set(error_api_cases
     error_control_valid_call error_control_integer_bounds)
 foreach(case IN LISTS error_api_cases)
     add_test(NAME ${case} COMMAND error_regression_tests ${case})
-    if(case MATCHES "^error_04_")
-        # Error 4 is explicitly outside the requested fix. Keep its original
-        # tests available without including them in the requested regression run.
-        set_tests_properties(${case} PROPERTIES LABELS excluded_error_04 TIMEOUT 10)
-    else()
-        set_tests_properties(${case} PROPERTIES LABELS error_regression TIMEOUT 10)
-    endif()
+    set_tests_properties(${case} PROPERTIES LABELS error_regression TIMEOUT 10)
 endforeach()
 
 foreach(case IN ITEMS error_08_variable_persistence error_08_function_persistence
         error_09_runtime_recovery error_09_parse_recovery error_09_blank_recovery
-        error_control_repl_eof error_extended_repl_recovery)
+        error_control_repl_eof error_extended_repl_recovery
+        repl_multiline_function repl_endless_recursion repl_unclosed_block)
     add_test(NAME ${case} COMMAND ${CMAKE_COMMAND}
         "-DREPL=$<TARGET_FILE:lexer>" "-DCASE=${case}"
         -P ${PROJECT_SOURCE_DIR}/tests/error_repl_test.cmake)

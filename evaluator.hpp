@@ -1,5 +1,6 @@
 #pragma once
 #include "ast.hpp"
+#include "depth_guard.hpp"
 #include "object.hpp"
 #include "token.hpp"
 #include "Environment.hpp"
@@ -26,6 +27,31 @@ class Evaluator{
 private:
 
 		ricc::unordered_set<ricc::shared_ptr<EnvironmentFrame>> captured_environments;
+
+		// Nested eval()/execute() calls allowed before reporting an error. Keeps the
+		// worst case under the usual 8 MB stack; AddressSanitizer frames are bigger.
+#ifdef __SANITIZE_ADDRESS__
+		static constexpr std::size_t MAX_DEPTH{5000};
+#else
+		static constexpr std::size_t MAX_DEPTH{10000};
+#endif
+		static constexpr const char* DEPTH_ERROR{"Maximum recursion depth exceeded"};
+		std::size_t depth{};
+
+		// Where a double is declared, an int or float is widened to double.
+		// Nothing else converts: int x = 1.5; is still a type mismatch.
+		static Value convertTo(TokenType type, Value value){
+
+				if (type == TokenType::DOUBLE){
+						if (const auto* integer = ricc::get_if<int>(&value)){
+								return Value{static_cast<double>(*integer)};
+						}
+						if (const auto* floating = ricc::get_if<float>(&value)){
+								return Value{static_cast<double>(*floating)};
+						}
+				}
+				return value;
+		}
 
     static void validateIntegerInfix(TokenType op, int a, int b){
         constexpr int minimum = std::numeric_limits<int>::min();
@@ -105,6 +131,8 @@ ExecutionResult evalStatement(const VectorStatement& statements, Environment& en
 
 ExecutionResult execute(const Statement& node, Environment& env){
 
+		DepthGuard guard(depth, MAX_DEPTH, DEPTH_ERROR);
+
 		if (const auto *ptr = dynamic_cast<const Return*>(&node)){
 
 				if (!ptr->Returnvalue){
@@ -158,7 +186,7 @@ ExecutionResult execute(const Statement& node, Environment& env){
 				var.type = ptr->token.tokentype;
 				if (ptr->value){
 
-						var.value = eval(*ptr->value,env);
+						var.value = convertTo(var.type, eval(*ptr->value,env));
 				}
 				if (var.value && !MatchesType(var.type, *var.value )){
 						throw std::runtime_error("Wrong type mismatch");
@@ -251,7 +279,14 @@ Value evalPrefixExpression(const Token& op, const Value& right){
 		switch (op.tokentype){
 
 				case TokenType::MINUS:
-				 {if (!ricc::holds_alternative<int>(right)){
+				 {
+						if (const auto* value = ricc::get_if<double>(&right)){
+								return Value{-*value};
+						}
+						if (const auto* value = ricc::get_if<float>(&right)){
+								return Value{-*value};
+						}
+						if (!ricc::holds_alternative<int>(right)){
 
 								throw std::runtime_error("Invalid right expression for MINUS");
 						}
@@ -353,7 +388,7 @@ Value evalCallExpression(const CallExpression* node, Environment& env){
 				if (!node->arguments->at(i)){
 						throw std::runtime_error("Invalid call argument");
 				}
-				Value val = eval(*node->arguments->at(i), env);
+				Value val = convertTo(arg.parameter_type, eval(*node->arguments->at(i), env));
 
 				if (!MatchesType(arg.parameter_type,val)){
 						throw std::runtime_error("Wrong Call parameter type");
@@ -373,11 +408,12 @@ Value evalCallExpression(const CallExpression* node, Environment& env){
 				throw std::runtime_error("nothing was returned");
 		}
 
-		if (!MatchesType(function->function_type, res.value)){
+		Value returned = convertTo(function->function_type, std::move(res.value));
+		if (!MatchesType(function->function_type, returned)){
 				throw std::runtime_error("Wrong return type");
 		}
 
-		return res.value;
+		return returned;
 
 }
 
@@ -386,13 +422,12 @@ Value evalCallExpression(const CallExpression* node, Environment& env){
 
 Value eval(const Node& node, Environment& env){
 
+		DepthGuard guard(depth, MAX_DEPTH, DEPTH_ERROR);
+
 		if (const auto* ptr = dynamic_cast<const Integer_Liter*>(&node)){
 				return Value{ptr->value};
 		}
 		else if(const auto* ptr = dynamic_cast<const Boolean*>(&node)){
-				return Value{ptr->value};
-		}
-		else if(const auto* ptr = dynamic_cast<const FloatLiter*>(&node)){
 				return Value{ptr->value};
 		}
 		else if(const auto* ptr = dynamic_cast<const CallExpression*>(&node)){
@@ -442,6 +477,13 @@ Value eval(const Node& node, Environment& env){
 				const auto right = eval(*ptr->right,env);
 
 				return evalInfixExpression(ptr->token,left,right);
+		}
+		// each dynamic_cast costs time, so the less common literals come last
+		else if(const auto* ptr = dynamic_cast<const DoubleLiter*>(&node)){
+				return Value{ptr->value};
+		}
+		else if(const auto* ptr = dynamic_cast<const FloatLiter*>(&node)){
+				return Value{ptr->value};
 		}
 		else{
 				throw std::runtime_error("Unrecognised ast");

@@ -40,8 +40,8 @@ inline ricc::Vector<TestCase> cases() {
         {"zero stays an integer", "0;", 0},
         {"true value", "true;", true},
         {"false value", "false;", false},
-        {"unsupported double declaration", "double x = 1; x;", Error::unsupported_type},
-        {"unsupported uninitialized double", "double x; 0;", Error::unsupported_type},
+        {"integer initializer widens to double", "double x = 1; x == 1.0;", true},
+        {"unused uninitialized double", "double x; 0;", 0},
 
         {"integer addition", "2 + 3;", 5},
         {"integer subtraction", "2 - 5;", -3},

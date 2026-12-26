@@ -123,6 +123,32 @@ auto Parse_input(std::istream& input_stream, std::string& s){
 }
 
 
+// Reads one entry: a line, plus the lines after it while a '{' is still open,
+// so functions can be written over several lines. False at end of input.
+bool readEntry(std::istream& input, std::string& source){
+
+		source.clear();
+		std::string line;
+		int open_braces{};
+
+		while (std::getline(input, line)){
+				for (char c : line){
+						if (c == '{'){
+								++open_braces;
+						}
+						else if (c == '}'){
+								--open_braces;
+						}
+				}
+				source += line;
+				source += '\n';
+				if (open_braces <= 0){
+						return true;
+				}
+		}
+		return !source.empty();
+}
+
 int main(){
 
 		// Regression test for error.md #1: an uninitialized declaration
@@ -1217,7 +1243,7 @@ int main(){
 		Environment e{};
 		std::string source;
 		std::cout << "Feel free to type your input: " << std::endl;
-		while (std::getline(std::cin, source)){
+		while (readEntry(std::cin, source)){
 				try{
 						lexxer n(source);
 						Parser parser1(n);

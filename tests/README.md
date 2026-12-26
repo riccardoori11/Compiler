@@ -3,7 +3,10 @@
 Regression cases for all 13 numbered findings in `error.md` are documented in
 [ERROR_REGRESSIONS.md](ERROR_REGRESSIONS.md), with file locations, an error-to-test
 mapping, and run commands. They are registered under the `error_regression`
-CTest label and intentionally fail for defects that remain unfixed.
+CTest label, and all of them pass.
+
+`language_feature_tests.cpp` covers doubles, recursion and nesting limits, and runs
+the 65 cases in `language_rules_tests.hpp` from source text to value.
 
 Four core test executables exercise the parser and evaluator:
 
@@ -36,7 +39,7 @@ The tests check runtime types as well as values. Float and double results allow
 a small rounding tolerance. Most AST nodes are constructed directly to keep
 evaluation tests independent from the lexer and parser; six arithmetic
 regressions also exercise the source-to-value path. Double operands are passed to
-`evalInfixExpression()` directly because there is no double-literal AST node.
+`evalInfixExpression()` directly; `language_feature_tests.cpp` covers double literals.
 Calls to `eval()`, `execute()`, and `evalStatement()` pass an explicit
 `Environment&`. Shared evaluator cases reuse the same environment; isolated
 function and outside-function return cases create a fresh environment.
@@ -49,7 +52,7 @@ From the project root (`/home/riccardo/compiler`), run:
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
 cmake --build build -j2
-ctest --test-dir build -LE excluded_error_04 --output-on-failure
+ctest --test-dir build --output-on-failure
 ```
 
 The four core executables contain 313 checks. Build again after changing the parser, evaluator,
@@ -62,8 +65,7 @@ Run the requested fixes with:
 ctest --test-dir build -L error_regression --output-on-failure
 ```
 
-Its 34 labeled cases pass. The original error 4 assertions remain registered
-under `excluded_error_04`, outside this requested fix and both commands above.
+All 39 labeled cases pass, including the two error 4 printing cases.
 
 The basic and operator executables build. All 18 basic checks and all 250 operator checks pass
 in Debug and UndefinedBehaviorSanitizer builds. All 19 return checks pass,
@@ -123,24 +125,18 @@ errors must contain `Return should be in function`. Operand-error cases preserve
 the existing operand diagnostic. This prevents the current generic unsupported
 AST error from incorrectly satisfying these error checks.
 
-The four core suites do not test the REPL, parser validation beyond statement failures, floating
-unary minus, or boolean/numeric equality rejection. Division-by-zero and signed
+The four core suites do not test the REPL, parser validation beyond statement failures, or boolean/numeric equality rejection. Division-by-zero and signed
 integer overflow checks require the evaluator's guards to throw before the
 underlying arithmetic executes. The lifetime suite covers bindings, parameters,
 and recursion in retained-function cases; broader binding validation, missing
 returns, and return-type mismatch checks remain outside the active suite.
 
-## Planned language rule tests
+## Language rule tests
 
 `language_rules_tests.hpp` contains 65 cases for section 1 of `todo.md`, including
-arithmetic, runtime type checks, overflow, bindings, and function calls. This
-broader suite is not registered with CTest. It still needs an interpreter
-adapter and the remaining language and scope behavior before it can pass against
-the interpreter. The active operator suite covers integer arithmetic rejection
-independently.
-
-Later, connect it with a function passed to `language_rules_tests::run()`. That
-function accepts a source string, executes it in a fresh environment, and
-returns the last expression's value or an expected runtime error category.
+arithmetic, runtime type checks, overflow, bindings, and function calls.
+`language_feature_tests.cpp` runs them through `language_rules_tests::run()` with an
+adapter that executes each source in a fresh environment and returns the last
+expression's value or an expected runtime error category.
 Unexpected parsing failures must remain test failures. All source inputs use
 ordinary spaces.
