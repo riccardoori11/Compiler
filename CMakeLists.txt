@@ -60,7 +60,7 @@ endif()
 include(FetchContent)
 FetchContent_Declare(ricc
     GIT_REPOSITORY https://github.com/riccardoori11/Various-Implementations.git
-    GIT_TAG        44ee7bceb253ce8ec437eb7d16e15c240c723791 # master after PR #13 (ricc::shared_ptr / weak_ptr)
+    GIT_TAG        3ba1cc2bbe12c0e79946a2e758f7b00b3f10747c # master after PR #14 (ricc::unordered_map)
 )
 FetchContent_MakeAvailable(ricc)
 

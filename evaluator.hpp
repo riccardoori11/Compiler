@@ -9,7 +9,7 @@
 #include "vector.hpp"
 #include <stdexcept>
 #include <type_traits>
-#include <unordered_map>
+#include "unordered_map.hpp"
 #include <unordered_set>
 #include <variant>
 #include <vector>
@@ -67,7 +67,7 @@ Evaluator() = default;
 
 bool MatchesType(TokenType type, const Value& val){
 
-		static const std::unordered_map<TokenType, std::size_t> map{
+		static const ricc::unordered_map<TokenType, std::size_t> map{
 				{TokenType::INT, Value{int{}}.index()},
 				{TokenType::DOUBLE, Value{double{}}.index()},
 				{TokenType::BOOL, Value{bool{}}.index()},

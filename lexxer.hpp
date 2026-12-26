@@ -3,7 +3,7 @@
 #include <utility>
 #include <iostream>
 #include "token.hpp"
-#include <unordered_map>
+#include "unordered_map.hpp"
 #include <string_view>
 #pragma once
 
@@ -14,7 +14,7 @@ private:
 		ricc::String input = "";
 		std::size_t pos{};
 
-		inline static const std::unordered_map<ricc::String, TokenType> keywords{
+		inline static const ricc::unordered_map<ricc::String, TokenType> keywords{
 				{"int", TokenType::INT},
 				{"bool", TokenType::BOOL},
 				{"double", TokenType::DOUBLE},
