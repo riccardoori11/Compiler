@@ -1,2 +1,0 @@
-# Empty dependencies file for parser_statement_tests.
-# This may be replaced when dependencies are built.

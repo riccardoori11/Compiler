@@ -39,7 +39,7 @@ public:
 };
 
 ricc::unique_ptr<Program> parse(std::string source) {
-    Parser parser(lexxer{std::move(source)});
+    Parser parser(Lexer{std::move(source)});
     return parser.ParseProgram();
 }
 

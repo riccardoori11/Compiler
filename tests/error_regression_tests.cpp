@@ -14,7 +14,7 @@ void require(bool condition, std::string_view message) {
 }
 
 auto parse(std::string source) {
-    Parser parser(lexxer{std::move(source)});
+    Parser parser(Lexer{std::move(source)});
     return parser.ParseProgram();
 }
 

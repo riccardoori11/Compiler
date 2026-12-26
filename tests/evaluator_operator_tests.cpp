@@ -1,5 +1,5 @@
 #include "evaluator.hpp"
-#include "Environment.hpp"
+#include "environment.hpp"
 #include "parser.hpp"
 #include <algorithm>
 #include <cmath>
@@ -46,6 +46,8 @@ std::string describe(const Value& value) {
             return "float(" + std::to_string(item) + ")";
         } else if constexpr (std::is_same_v<T, double>) {
             return "double(" + std::to_string(item) + ")";
+        } else if constexpr (std::is_same_v<T, ricc::String>) {
+            return std::string("string(") + item.c_str() + ")";
         } else {
             return item ? "function" : "function(null)";
         }
@@ -103,11 +105,11 @@ public:
 };
 
 ricc::unique_ptr<Expression> integer(int value) {
-    return ricc::make_unique<Integer_Liter>(Token{TokenType::INTEGER, ""}, value);
+    return ricc::make_unique<IntegerLiteral>(Token{TokenType::INTEGER, ""}, value);
 }
 
 ricc::unique_ptr<Expression> floating(float value) {
-    return ricc::make_unique<FloatLiter>(Token{TokenType::FLOAT, ""}, value);
+    return ricc::make_unique<FloatLiteral>(Token{TokenType::FLOAT, ""}, value);
 }
 
 ricc::unique_ptr<Expression> boolean(bool value) {
@@ -341,7 +343,7 @@ void check_integer_arithmetic(Evaluator& evaluator, Environment& environment, Ch
     };
     for (const auto& test : source_cases) {
         checks.expect_runtime_error("source: " + test.source, [&] {
-            Parser parser(lexxer{test.source});
+            Parser parser(Lexer{test.source});
             const auto program = parser.ParseProgram();
             return evaluator.eval(*program, environment);
         }, test.message);
@@ -407,7 +409,7 @@ void check_if_else(Evaluator& evaluator, Environment& environment, Checks& check
 
     // Conditions must be boolean; numeric truthiness is not a language rule.
     constexpr std::string_view condition_error =
-        "Condition of If/Else statement must be able to be evaluated to a boolean";
+        "Condition must be a bool";
     for (const int value : {0, 1}) {
         checks.expect_runtime_error("if: rejects integer condition " + std::to_string(value), [&] {
             const auto node = conditional(integer(value), block(statement(integer(10))),
@@ -423,7 +425,7 @@ void check_if_else(Evaluator& evaluator, Environment& environment, Checks& check
 
     // Match the existing operand error so a generic unsupported-IfStatement
     // error cannot accidentally satisfy these propagation checks.
-    constexpr std::string_view operand_error = "Invalid right expression for NOT";
+    constexpr std::string_view operand_error = "Invalid operand for '!': needs a bool";
     checks.expect_runtime_error("if: propagates a condition evaluation error", [&] {
         const auto node = conditional(prefix(TokenType::NOT, integer(1)),
             block(statement(integer(10))), block(statement(integer(20))));
@@ -532,7 +534,7 @@ void check_returns(Checks& checks) {
             TokenType::INT, statement(integer(99)));
     }, Value{99});
 
-    constexpr std::string_view operand_error = "Invalid right expression for NOT";
+    constexpr std::string_view operand_error = "Invalid operand for '!': needs a bool";
     checks.expect_runtime_error("return: propagates an error in its expression", [] {
         return evaluate_returning_function(
             block(return_statement(prefix(TokenType::NOT, integer(1)))), TokenType::BOOL);

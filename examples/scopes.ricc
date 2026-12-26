@@ -1,0 +1,19 @@
+// Inner functions see the variables of the function they were declared in,
+// and every call gets variables of its own.
+int counter_demo(int start) {
+    int count = start;
+    void bump(int by) { count = count + by; }
+
+    bump(1);
+    bump(10);
+    return count;
+}
+
+print(counter_demo(0), counter_demo(100));
+
+int x = 1;
+if (true) {
+    int x = 2;      // a new x, only visible in this block
+    print("inside:", x);
+}
+print("outside:", x);
