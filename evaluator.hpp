@@ -10,7 +10,7 @@
 #include <stdexcept>
 #include <type_traits>
 #include "unordered_map.hpp"
-#include <unordered_set>
+#include "unordered_set.hpp"
 #include <variant>
 #include <vector>
 
@@ -25,7 +25,7 @@ class Evaluator{
 
 private:
 
-		std::unordered_set<ricc::shared_ptr<EnvironmentFrame>> captured_environments;
+		ricc::unordered_set<ricc::shared_ptr<EnvironmentFrame>> captured_environments;
 
     static void validateIntegerInfix(TokenType op, int a, int b){
         constexpr int minimum = std::numeric_limits<int>::min();
