@@ -3,6 +3,7 @@
 #include "lexxer.hpp"
 #include <assert.h>
 #include "ast.hpp"
+#include "depth_guard.hpp"
 #include "token.hpp"
 #include <algorithm>
 #include <charconv>
@@ -38,6 +39,11 @@ private:
 		lexxer l;
 		Token curr_tok;
 		Token next_tok;
+
+		static constexpr std::size_t MAX_DEPTH{2000};
+		// a + b + c + ... nests to the left without recursing in the parser
+		static constexpr std::size_t MAX_OPERATORS{5000};
+		std::size_t depth{};
 
 		void printCurrToken(){
 
@@ -228,22 +234,24 @@ private:
 				return declaration;
 		}
 
-		ricc::unique_ptr<Expression> ParseFloat(){
+		ricc::unique_ptr<Expression> ParseDouble(){
 
 				const char* begin = curr_tok.text.data();
 				const char* end = begin + curr_tok.text.size();
-				float value2{};
+				double value2{};
 				const auto result = std::from_chars(begin,end,value2);
 				if (result.ec == std::errc::result_out_of_range){
-						throw std::runtime_error("Float literal out of range");
+						throw std::runtime_error("Decimal literal out of range");
 				}
 				if (result.ec != std::errc{} || result.ptr != end){
-						throw std::runtime_error("Invalid float literal");
+						throw std::runtime_error("Invalid decimal literal");
 				}
-				return ricc::make_unique<FloatLiter>(curr_tok,value2);
+				return ricc::make_unique<DoubleLiter>(curr_tok,value2);
 		}
 		
 		ricc::unique_ptr<Expression> ParseExpression(Precedence precedence = Precedence::LOWEST){
+
+				DepthGuard guard(depth, MAX_DEPTH, "Expression is nested too deeply");
 
 				//std::cout << curr_tok.text << std::endl;
 
@@ -255,7 +263,7 @@ private:
 								left = parseInteger();
 								break;
 						case TokenType::FLOAT:
-								left = ParseFloat();
+								left = ParseDouble();
 								break;
 						case TokenType::IDENTIFIER:
 								//std::cout << "Entered Identifier" << std::endl;
@@ -286,7 +294,11 @@ private:
 						throw std::runtime_error("Failed to parse ");
 				}
 
+		std::size_t operators{};
 		while(!next_type_is(TokenType::SEMICOLON) && precedence < getPeekPrecedence()){
+				if (++operators > MAX_OPERATORS){
+						throw std::runtime_error("Expression is too long");
+				}
 				switch (next_tok.tokentype){
 						case TokenType::LPARENT:
 								//std::cout << "" << std::endl;
@@ -651,6 +663,8 @@ private:
 						
 				}
 				ricc::unique_ptr<Statement> parseStatement(){
+
+						DepthGuard guard(depth, MAX_DEPTH, "Statement is nested too deeply");
 
 						switch (curr_tok.tokentype){
 

@@ -109,7 +109,8 @@ const std::map<std::string, std::function<void()>> cases{
         expect_parse_error("9999999999999999999999999999;");
     }},
     {"error_10_float_range", [] {
-        expect_parse_error("9999999999999999999999999999999999999999999999999999.0;");
+        // Decimal literals are doubles, so this needs more than 308 digits.
+        expect_parse_error(std::string(400, '9') + ".0;");
     }},
     {"error_10_minimum_literal", [] {
         Evaluator evaluator;

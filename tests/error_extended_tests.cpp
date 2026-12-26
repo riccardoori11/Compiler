@@ -95,7 +95,7 @@ int main() {
             expect_error([] { evaluate("-2147483648 / -1;"); }, "overflow");
         }},
         {"float underflow is reported explicitly", [] {
-            expect_error([] { parse("0." + std::string(60, '0') + "1;"); }, "out of range");
+            expect_error([] { parse("0." + std::string(400, '0') + "1;"); }, "out of range");
         }},
         {"all standard whitespace characters separate tokens", [] {
             expect_integer("\t\v\f\r\n int\tx\v=\f7;\r\nx; \t\v\f\r\n", 7);

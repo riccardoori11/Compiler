@@ -52,7 +52,9 @@ public:
 			
 		}
 		void print() const override{
-				statements.front()->print();
+				if (!statements.empty()){
+						statements.front()->print();
+				}
 		};
 
 };
@@ -100,7 +102,10 @@ class VariableDeclaration: public Statement{
 
 				std::cout << token.text << std::endl;
 				name->print();
-				value->print();
+				// int x; has no initializer
+				if (value){
+						value->print();
+				}
 		};
 
 
@@ -133,6 +138,26 @@ class FloatLiter: public Expression{
 				float value;
 
 				FloatLiter(Token token,float value):token(token),value(value){};
+
+				ricc::String TokenLiteral() const override{
+
+						return token.text;
+				}
+void print() const override{
+
+		std::cout << value << std::endl;
+};
+
+};
+
+// what the parser produces for decimal literals such as 1.5
+class DoubleLiter: public Expression{
+
+		public:
+				Token token;
+				double value;
+
+				DoubleLiter(Token token,double value):token(std::move(token)),value(value){};
 
 				ricc::String TokenLiteral() const override{
 

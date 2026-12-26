@@ -1,3 +1,9 @@
+# Fix status — 2026-12-27
+
+All 13 numbered findings are resolved, including finding 4 (AST printing). Double
+declarations, parameters and returns now work, unary minus accepts decimals, and
+endless recursion or very deep nesting reports an error instead of crashing.
+
 # Fix status — 2026-10-30
 
 Numbered findings **1–3 and 5–13 are resolved**. Finding **4 is intentionally
