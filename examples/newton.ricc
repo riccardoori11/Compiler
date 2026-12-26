@@ -1,0 +1,16 @@
+// Square roots with Newton's method. Ints widen to double where one is declared.
+double abs(double x) {
+    if (x < 0) { return -x; }
+    return x;
+}
+
+double sqrt(double x) {
+    double guess = x / 2;
+    while (abs(guess * guess - x) > 0.000000001) {
+        guess = (guess + x / guess) / 2;
+    }
+    return guess;
+}
+
+print("sqrt(2) =", sqrt(2));
+print("sqrt(144) =", sqrt(144));

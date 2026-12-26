@@ -1,5 +1,5 @@
 #include "evaluator.hpp"
-#include "Environment.hpp"
+#include "environment.hpp"
 #include <iostream>
 #include <memory>
 #include "unique_ptr.hpp"
@@ -33,7 +33,7 @@ Value evaluate_for_test(Evaluator& evaluator, const VectorStatement& statements,
 ricc::unique_ptr<Statement> make_integer_statement(int value) {
     const Token token{TokenType::INTEGER, std::to_string(value).c_str()};
     auto statement = ricc::make_unique<ExpressionStatement>(token);
-    statement->expr = ricc::make_unique<Integer_Liter>(token, value);
+    statement->expr = ricc::make_unique<IntegerLiteral>(token, value);
     return statement;
 }
 
@@ -88,9 +88,9 @@ int main() {
         ++failures;
     };
 
-    const Integer_Liter positive{Token{TokenType::INTEGER, "42"}, 42};
-    const Integer_Liter zero{Token{TokenType::INTEGER, "0"}, 0};
-    const Integer_Liter negative{Token{TokenType::INTEGER, "-7"}, -7};
+    const IntegerLiteral positive{Token{TokenType::INTEGER, "42"}, 42};
+    const IntegerLiteral zero{Token{TokenType::INTEGER, "0"}, 0};
+    const IntegerLiteral negative{Token{TokenType::INTEGER, "-7"}, -7};
     expect_value("integer literal returns 42", positive, Value{42});
     expect_value("zero remains an integer", zero, Value{0});
     expect_value("negative stored integer value", negative, Value{-7});
@@ -103,7 +103,7 @@ int main() {
     expect_value("false remains a boolean", false_literal, Value{false});
 
     ExpressionStatement integer_statement{Token{TokenType::INTEGER, "8"}};
-    integer_statement.expr = ricc::make_unique<Integer_Liter>(Token{TokenType::INTEGER, "8"}, 8);
+    integer_statement.expr = ricc::make_unique<IntegerLiteral>(Token{TokenType::INTEGER, "8"}, 8);
     expect_value("expression statement returns its integer value", integer_statement, Value{8});
 
     ExpressionStatement boolean_statement{Token{TokenType::IDENTIFIER, "false"}};

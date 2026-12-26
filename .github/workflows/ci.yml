@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: g++ release, compiler: g++, build: Release, sanitizers: "OFF" }
+          - { name: g++ debug, compiler: g++, build: Debug, sanitizers: "OFF" }
+          - { name: g++ sanitizers, compiler: g++, build: Debug, sanitizers: "ON" }
+          - { name: clang++ release, compiler: clang++, build: Release, sanitizers: "OFF" }
+          - { name: clang++ debug, compiler: clang++, build: Debug, sanitizers: "OFF" }
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.build }} \
+            -DCMAKE_CXX_COMPILER=${{ matrix.compiler }} -DENABLE_SANITIZERS=${{ matrix.sanitizers }}
+          cmake --build build -j4
+      - name: Test
+        run: ctest --test-dir build --output-on-failure -j4

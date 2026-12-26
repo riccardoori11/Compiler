@@ -1,2 +1,0 @@
-int f() { return 7; }
-f();

@@ -1,5 +1,5 @@
 add_executable(error_regression_tests tests/error_regression_tests.cpp)
-target_include_directories(error_regression_tests PRIVATE ${PROJECT_SOURCE_DIR})
+target_link_libraries(error_regression_tests PRIVATE interpreter)
 target_compile_options(error_regression_tests PRIVATE -Wall -Wextra -Wpedantic)
 target_compile_definitions(error_regression_tests PRIVATE _GLIBCXX_ASSERTIONS)
 
@@ -26,14 +26,14 @@ foreach(case IN ITEMS error_08_variable_persistence error_08_function_persistenc
         error_control_repl_eof error_extended_repl_recovery
         repl_multiline_function repl_endless_recursion repl_unclosed_block)
     add_test(NAME ${case} COMMAND ${CMAKE_COMMAND}
-        "-DREPL=$<TARGET_FILE:lexer>" "-DCASE=${case}"
+        "-DREPL=$<TARGET_FILE:ricc>" "-DCASE=${case}"
         -P ${PROJECT_SOURCE_DIR}/tests/error_repl_test.cmake)
     set_tests_properties(${case} PROPERTIES LABELS error_regression TIMEOUT 15)
 endforeach()
 
 add_executable(error_type_link_probe EXCLUDE_FROM_ALL
-    tests/error_type_link_probe.cpp object.cpp)
-target_include_directories(error_type_link_probe PRIVATE ${PROJECT_SOURCE_DIR})
+    tests/error_type_link_probe.cpp)
+target_link_libraries(error_type_link_probe PRIVATE interpreter)
 add_test(NAME error_13_public_type_link COMMAND ${CMAKE_COMMAND}
     "-DBUILD_DIR=${PROJECT_BINARY_DIR}" "-DCONFIG=$<CONFIG>"
     "-DPROBE=$<TARGET_FILE:error_type_link_probe>"
@@ -41,8 +41,8 @@ add_test(NAME error_13_public_type_link COMMAND ${CMAKE_COMMAND}
 set_tests_properties(error_13_public_type_link PROPERTIES
     LABELS error_regression TIMEOUT 100 RUN_SERIAL TRUE)
 
-add_executable(error_extended_tests tests/error_extended_tests.cpp object.cpp)
-target_include_directories(error_extended_tests PRIVATE ${PROJECT_SOURCE_DIR})
+add_executable(error_extended_tests tests/error_extended_tests.cpp)
+target_link_libraries(error_extended_tests PRIVATE interpreter)
 target_compile_options(error_extended_tests PRIVATE -Wall -Wextra -Wpedantic)
 target_compile_definitions(error_extended_tests PRIVATE _GLIBCXX_ASSERTIONS)
 add_test(NAME error_extended_contracts COMMAND error_extended_tests)

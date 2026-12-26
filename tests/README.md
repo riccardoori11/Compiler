@@ -1,12 +1,15 @@
 # Interpreter tests
 
-Regression cases for all 13 numbered findings in `error.md` are documented in
+Regression cases for all 13 numbered findings in `docs/notes/error.md` are documented in
 [ERROR_REGRESSIONS.md](ERROR_REGRESSIONS.md), with file locations, an error-to-test
 mapping, and run commands. They are registered under the `error_regression`
 CTest label, and all of them pass.
 
-`language_feature_tests.cpp` covers doubles, recursion and nesting limits, and runs
-the 65 cases in `language_rules_tests.hpp` from source text to value.
+`language_feature_tests.cpp` covers every language feature from source text to value:
+numbers, strings, operators, assignment, loops, functions, `print`, recursion limits and
+error positions. It also runs the 65 cases in `language_rules_tests.hpp`.
+`parser_ast_tests.cpp` checks the shape of the syntax tree, and `example_*` compares what
+each program in `examples/` prints with `tests/examples/`.
 
 Four core test executables exercise the parser and evaluator:
 
@@ -24,7 +27,7 @@ Four core test executables exercise the parser and evaluator:
   Another 92 checks cover checked integer arithmetic, exact bounds, multiplication
   signs and zero operands, division truncation, zero divisors, and preservation
   of float/double/mixed arithmetic beyond integer bounds. Six of these parse
-  and evaluate the source examples from finding 2 in `error.md`.
+  and evaluate the source examples from finding 2 in `docs/notes/error.md`.
 - `evaluator_lifetime_tests.cpp` runs 13 checks for retained function bodies and
   captured environments, ancestor scope retention, live binding updates, lexical
   lookup, independent captures, repeated and recursive calls, nested functions,
@@ -47,7 +50,7 @@ Numeric-pair checks exercise addition directly, including mixed result types
 and rejection of boolean operands, instead of calling a numeric-check helper.
 Failure diagnostics also handle function values in `Value`.
 
-From the project root (`/home/riccardo/compiler`), run:
+From the project root, run:
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON

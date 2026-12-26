@@ -1,0 +1,9 @@
+# build output
+/build*/
+/CMakeFiles/
+/Testing/
+/compile_commands.json
+
+# editor files
+/.cache/
+/Session.vim

@@ -1,57 +1,20 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(Lexer LANGUAGES CXX)
+project(ricc_interpreter LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-add_executable(
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "Debug or Release" FORCE)
+endif()
 
-		lexer
-		main.cpp
-		object.cpp
-)
-
-
-target_compile_options(lexer PRIVATE
-    -Wall
-    -Wextra
-    -Wpedantic
-
-    $<$<CONFIG:Debug>:-g>
-    $<$<CONFIG:Debug>:-O0>
-)
-
-include(CTest)
-
-if(BUILD_TESTING)
-    add_executable(evaluator_tests tests/evaluator_tests.cpp)
-    target_include_directories(evaluator_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-    target_compile_options(evaluator_tests PRIVATE -Wall -Wextra -Wpedantic)
-    add_test(NAME evaluator_tests COMMAND evaluator_tests)
-
-    add_executable(evaluator_operator_tests tests/evaluator_operator_tests.cpp)
-    target_include_directories(evaluator_operator_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-    target_compile_options(evaluator_operator_tests PRIVATE -Wall -Wextra -Wpedantic)
-    add_test(NAME evaluator_operator_tests COMMAND evaluator_operator_tests)
-
-    add_executable(evaluator_lifetime_tests tests/evaluator_lifetime_tests.cpp)
-    target_include_directories(evaluator_lifetime_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-    target_compile_options(evaluator_lifetime_tests PRIVATE -Wall -Wextra -Wpedantic)
-    add_test(NAME evaluator_lifetime_tests COMMAND evaluator_lifetime_tests)
-
-    add_executable(parser_statement_tests tests/parser_statement_tests.cpp)
-    target_include_directories(parser_statement_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-    target_compile_options(parser_statement_tests PRIVATE -Wall -Wextra -Wpedantic)
-    add_test(NAME parser_statement_tests COMMAND parser_statement_tests)
-
-    add_executable(language_feature_tests tests/language_feature_tests.cpp)
-    target_include_directories(language_feature_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-    target_compile_options(language_feature_tests PRIVATE -Wall -Wextra -Wpedantic)
-    add_test(NAME language_feature_tests COMMAND language_feature_tests)
-
-    include(tests/error_regressions.cmake)
+option(ENABLE_SANITIZERS "Build with AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+if(ENABLE_SANITIZERS)
+    add_compile_options(-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer)
+    add_link_options(-fsanitize=address,undefined)
 endif()
 
 # ---------------------------------------------------------------------------
@@ -69,12 +32,36 @@ FetchContent_Declare(ricc
 )
 FetchContent_MakeAvailable(ricc)
 
-foreach(target
-        lexer
-        evaluator_tests evaluator_operator_tests evaluator_lifetime_tests
-        parser_statement_tests language_feature_tests
-        error_regression_tests error_type_link_probe error_extended_tests)
-    if(TARGET ${target})
-        target_link_libraries(${target} PRIVATE ricc::implementation)
-    endif()
-endforeach()
+# The lexer, parser and evaluator, shared by the program and the tests.
+add_library(interpreter STATIC src/object.cpp)
+target_include_directories(interpreter PUBLIC src)
+target_link_libraries(interpreter PUBLIC ricc::implementation)
+target_compile_options(interpreter PRIVATE -Wall -Wextra -Wpedantic)
+
+add_executable(ricc src/main.cpp)
+target_link_libraries(ricc PRIVATE interpreter)
+target_compile_options(ricc PRIVATE -Wall -Wextra -Wpedantic)
+
+include(CTest)
+if(BUILD_TESTING)
+    foreach(test
+            evaluator_tests evaluator_operator_tests evaluator_lifetime_tests
+            parser_statement_tests parser_ast_tests language_feature_tests)
+        add_executable(${test} tests/${test}.cpp)
+        target_link_libraries(${test} PRIVATE interpreter)
+        target_compile_options(${test} PRIVATE -Wall -Wextra -Wpedantic)
+        add_test(NAME ${test} COMMAND ${test})
+    endforeach()
+    target_compile_options(parser_ast_tests PRIVATE -UNDEBUG)
+
+    # Every example must print exactly what tests/examples/<name>.txt says.
+    foreach(example fizzbuzz mandelbrot newton primes scopes)
+        add_test(NAME example_${example} COMMAND ${CMAKE_COMMAND}
+            "-DRICC=$<TARGET_FILE:ricc>" "-DPROGRAM=${PROJECT_SOURCE_DIR}/examples/${example}.ricc"
+            "-DEXPECTED=${PROJECT_SOURCE_DIR}/tests/examples/${example}.txt"
+            -P ${PROJECT_SOURCE_DIR}/tests/example_test.cmake)
+        set_tests_properties(example_${example} PROPERTIES TIMEOUT 60)
+    endforeach()
+
+    include(tests/error_regressions.cmake)
+endif()

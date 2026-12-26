@@ -1,6 +1,6 @@
 # Regression tests for error.md
 
-These tests cover all 13 numbered findings in `../error.md`. They assert the
+These tests cover all 13 numbered findings in `../docs/notes/error.md`. They assert the
 intended corrected behavior: failing cases indicate defects, not expected
 successes. The unnumbered language-design gaps are outside
 this suite.
@@ -11,7 +11,7 @@ its linker failure out of the normal build. Do not run another build concurrentl
 with that test in the same build directory.
 
 Verified on 2026-12-27 with GCC Debug, Release, and AddressSanitizer +
-UndefinedBehaviorSanitizer + LeakSanitizer builds: **all 44 CTest cases passed**.
+UndefinedBehaviorSanitizer + LeakSanitizer builds: **all cases passed**.
 
 | Error | CTest prefix | File and coverage |
 | --- | --- | --- |

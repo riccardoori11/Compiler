@@ -1,0 +1,18 @@
+// Prime numbers by trial division.
+bool is_prime(int n) {
+    if (n < 2) { return false; }
+    int divisor = 2;
+    while (divisor * divisor <= n) {
+        if (n % divisor == 0) { return false; }
+        divisor = divisor + 1;
+    }
+    return true;
+}
+
+int count = 0;
+int n = 0;
+while (n < 1000) {
+    if (is_prime(n)) { count = count + 1; }
+    n = n + 1;
+}
+print("primes below 1000:", count);

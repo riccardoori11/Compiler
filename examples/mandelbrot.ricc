@@ -1,0 +1,28 @@
+// Draws the Mandelbrot set in text.
+string shade(double cr, double ci) {
+    double r = 0;
+    double i = 0;
+    int steps = 0;
+    while (steps < 60 && r * r + i * i < 4) {
+        double next = r * r - i * i + cr;
+        i = 2 * r * i + ci;
+        r = next;
+        steps = steps + 1;
+    }
+    if (steps == 60) { return "#"; }
+    if (steps > 12) { return "+"; }
+    if (steps > 5) { return "."; }
+    return " ";
+}
+
+double y = -1.2;
+while (y <= 1.2) {
+    string row = "";
+    double x = -2.1;
+    while (x < 0.7) {
+        row = row + shade(x, y);
+        x = x + 0.04;
+    }
+    print(row);
+    y = y + 0.1;
+}

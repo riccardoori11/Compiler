@@ -13,7 +13,7 @@ void require(bool condition, std::string_view message) {
 }
 
 auto parse(std::string source) {
-    Parser parser(lexxer{std::move(source)});
+    Parser parser(Lexer{std::move(source)});
     return parser.ParseProgram();
 }
 
@@ -68,7 +68,7 @@ int main() {
         }},
         {"function body shares its parameter scope", [] {
             expect_error([] { evaluate("int f(int x) { int x = 9; return x; } f(7);"); },
-                         "already exsits");
+                         "already exists");
         }},
         {"nested return leaves the function", [] {
             expect_integer("int f() { if (true) { if (true) { return 7; } } return 9; } f();", 7);
